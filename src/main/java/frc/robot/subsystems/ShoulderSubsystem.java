@@ -23,6 +23,17 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.MechanismStates.ShoulderState;
 
+/**
+ * Shoulder (shown as "Elbow" on the dashboard): one TalonFX (CAN 18) with a CANcoder (CAN 19)
+ * on the joint.
+ *
+ * <p><b>FusedCANcoder feedback:</b> the TalonFX combines the absolute CANcoder with its own rotor
+ * encoder, so the arm knows its true angle at power-on and needs no homing.
+ * RotorToSensorRatio = 81.27 is the gear reduction between the motor and the joint.
+ *
+ * <p><b>Control:</b> closed-loop position (PositionVoltage), with the same request / periodic
+ * state machine as the elevator.
+ */
 public class ShoulderSubsystem extends SubsystemBase {
 
     // PID and control constants
@@ -60,6 +71,8 @@ public class ShoulderSubsystem extends SubsystemBase {
         // Set Magnet Sensor configurations
         MagnetSensorConfigs magnetConfig = new MagnetSensorConfigs();
         magnetConfig.SensorDirection = SensorDirectionValue.CounterClockwise_Positive;  // Example: CounterClockwise as positive direction
+        // MagnetOffset shifts the CANcoder so it reads 0 at a known arm position. Re-measure it in
+        // Tuner X whenever the CANcoder or its magnet is removed or replaced.
         magnetConfig.MagnetOffset = 0.56;  // Adjust this value if necessary
         cc_cfg.withMagnetSensor(magnetConfig);  // Apply the magnet sensor configurations
 
@@ -73,6 +86,7 @@ public class ShoulderSubsystem extends SubsystemBase {
         fx_cfg.Feedback.RotorToSensorRatio = 81.26984; // Ratio for the sensor and mechanism
         fx_cfg.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
         m_shoulder.getConfigurator().apply(fx_cfg);
+        // Short pause so the motor finishes applying the config before the next write.
         Timer.delay(0.1);
 
         // Set neutral mode to Brake
@@ -93,6 +107,9 @@ public class ShoulderSubsystem extends SubsystemBase {
         m_shoulder.getConfigurator().apply(limitConfigs);
 
        
+        // WARNING: this line resets EVERY setting on the motor to factory defaults. That undoes the
+        // Brake mode, 5 V limit and 40 A current limit configured above; only feedback, inversion
+        // and PID gains are re-applied below. Verify in Tuner X (docs/CODE_REVIEW.md, items 2 and 3).
         m_shoulder.getConfigurator().apply(new TalonFXConfiguration());
         m_shoulder.getConfigurator().apply(fx_cfg);
 
@@ -108,6 +125,7 @@ public class ShoulderSubsystem extends SubsystemBase {
 
     }
 
+    // Older manual-control methods, kept commented out for reference.
     // // Set shoulder position (PID controlled)
     // public void setShoulderPosition(double positionSetPoint) 
     // {
@@ -161,6 +179,7 @@ public class ShoulderSubsystem extends SubsystemBase {
     // }
 
 
+    /** Every loop: drive toward the target and update the "Mechanisms" dashboard tab. */
     @Override
   public void periodic() {
     setPosition(desiredPosition);
@@ -175,6 +194,7 @@ public class ShoulderSubsystem extends SubsystemBase {
     currentStateEntry.setString(currentState.toString());
   }
 
+  /** Asks the shoulder to move to a preset. Returns at once; periodic() does the moving. */
   public void request(ShoulderState state) {
     desiredPosition = state.getValue();
     requestedState = state;
@@ -197,6 +217,7 @@ public class ShoulderSubsystem extends SubsystemBase {
   }
 
   // Move this arbitrary value into constants
+  /** True when within 0.1 rotations of the target. */
   public boolean atSetpoint() {
     return getError() <= 0.1;
   }

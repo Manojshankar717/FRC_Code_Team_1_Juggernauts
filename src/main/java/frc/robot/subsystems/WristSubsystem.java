@@ -26,6 +26,16 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.MechanismStates.WristState;
 
 
+/**
+ * Wrist: one TalonFX (CAN 40) with a CANcoder (CAN 41). Rotates the gripper.
+ *
+ * <p><b>Motion Magic:</b> unlike the shoulder, the wrist follows a smooth motion profile
+ * (cruise 1.5 rot/s, acceleration 10 rot/s^2) instead of jumping straight to the target.
+ * That keeps a fast, light joint from overshooting or slamming into its end.
+ *
+ * <p><b>FusedCANcoder feedback</b> gives the true angle at power-on. RotorToSensorRatio = 22.22
+ * is the gear reduction between the motor and the wrist.
+ */
 public class WristSubsystem extends SubsystemBase {
 
     private final TalonFX motor;
@@ -62,11 +72,15 @@ public class WristSubsystem extends SubsystemBase {
         MagnetSensorConfigs magnetConfig = new MagnetSensorConfigs();
         magnetConfig.SensorDirection = SensorDirectionValue.Clockwise_Positive;  // Example: CounterClockwise as positive direction
         magnetConfig.MagnetOffset = -0.08;  // Adjust this value if necessary
+        // Readings above 0.875 rotations wrap around to negative values. The wrist's range of motion
+        // is chosen so it never crosses this wrap point.
         magnetConfig.AbsoluteSensorDiscontinuityPoint = 0.875;
         cc_cfg.withMagnetSensor(magnetConfig);  // Apply the magnet sensor configurations
         m_cc.getConfigurator().apply(cc_cfg);
 
         // Motion Magic PID settings.
+        // kS / kV / kA are feedforward: volts to overcome friction, per unit of speed and per unit of
+        // acceleration. kP / kI / kD then correct whatever error is left.
         var slot0Configs = talonFXConfigs.Slot0;
         
         slot0Configs.kS = 0.40;
@@ -78,12 +92,15 @@ public class WristSubsystem extends SubsystemBase {
         slot0Configs.kD = 0.00;
 
         // Motion Magic Settings;
+        // Motion profile limits, in wrist rotations per second (and per second^2, per second^3).
         var motionMagicConfigs = talonFXConfigs.MotionMagic;
         motionMagicConfigs.MotionMagicCruiseVelocity = 1.50;
         motionMagicConfigs.MotionMagicAcceleration = 10;
         motionMagicConfigs.MotionMagicJerk = 250;
 
         // Apply configurations
+        // Every setting is applied in ONE call, so no setting overwrites another. The elevator and
+        // shoulder should follow this same pattern (docs/CODE_REVIEW.md, item 2).
         motor.getConfigurator().apply(talonFXConfigs);
         controller = new MotionMagicVoltage(0);
 
@@ -94,6 +111,7 @@ public class WristSubsystem extends SubsystemBase {
         motor.setNeutralMode(NeutralModeValue.Brake);     
         }
     
+        /** Every loop: drive toward the target and update the dashboard. */
         @Override
         public void periodic() {
           setPosition(desiredPosition);
@@ -114,6 +132,7 @@ public class WristSubsystem extends SubsystemBase {
           SmartDashboard.putNumber("Wrist Stator Current", motor.getStatorCurrent().getValueAsDouble());
         }
       
+        /** Asks the wrist to move to a preset. Returns at once; periodic() does the moving. */
         public void request(WristState state) {
           desiredPosition = state.getValue();
           requestedState = state;
@@ -135,6 +154,7 @@ public class WristSubsystem extends SubsystemBase {
           return currentState;
         }
       
+        /** True when within 0.1 rotations of the target. */
         public boolean atSetpoint() {
           return getError() <= 0.1;
         }

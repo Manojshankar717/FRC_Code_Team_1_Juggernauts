@@ -19,6 +19,14 @@ import frc.robot.Constants.MechanismStates.ShoulderState;
 import frc.robot.Constants.MechanismStates.ElevatorState;
 import frc.robot.Constants.MechanismStates.WristState;
 
+/**
+ * Coordinates the arm. request(RobotState) returns a command that sends the matching elevator,
+ * shoulder and wrist targets to their subsystems.
+ *
+ * <p>All three joints start moving at the same time. The commented-out code at the bottom of
+ * this file shows an earlier idea: move the joints in sequence (going up: elevator first; going
+ * down: wrist first) so the arm can't collide with the robot (docs/CODE_REVIEW.md, item 6).
+ */
 public class RobotHandler extends SubsystemBase {
 
   private final ElevatorSubsystem elevatorSubsystem;
@@ -42,6 +50,7 @@ public class RobotHandler extends SubsystemBase {
     this.xboxController_1 = xboxController_1;
   }
 
+  // Dashboard and controller-rumble feedback are turned off (commented out) for now.
   @Override
   public void periodic() {
     // if (elevatorSubsystem.getState() == requestedState.getElevatorState()
@@ -58,7 +67,13 @@ public class RobotHandler extends SubsystemBase {
     // currentStateEntry.setString(currentState.toString());
   }
 
+  /**
+   * Builds the command that moves the arm to {@code state}. Bound to the operator buttons in
+   * RobotContainer.
+   */
   public Command request(RobotState state) {
+    // NOTE: this line runs when the command is BUILT (once per button binding, at startup),
+    // not when the button is pressed. The last line of the command sets it at the right time.
     requestedState = state;
     ElevatorState requestedElevatorState = state.getElevatorState();
     ShoulderState requestedShoulderState = state.getShoulderState();
