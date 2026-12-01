@@ -6,6 +6,10 @@ package frc.robot;
 
 import edu.wpi.first.wpilibj.RobotBase;
 
+/**
+ * Program entry point. The roboRIO starts the JVM here and hands control to {@link Robot}.
+ * Students normally never need to edit this file.
+ */
 public final class Main {
   private Main() {}
 

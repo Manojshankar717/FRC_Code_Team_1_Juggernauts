@@ -26,6 +26,19 @@ import frc.robot.subsystems.WristSubsystem;
 import frc.robot.subsystems.GripperSubsystem;
 
 
+/**
+ * Robot lifecycle (TimedRobot). The roboRIO calls these methods on a 20 ms loop.
+ *
+ * <ul>
+ *   <li>robotPeriodic() runs in every mode and drives the CommandScheduler, which runs every
+ *       subsystem's periodic() and every scheduled command.</li>
+ *   <li>autonomousInit() schedules the auto picked on the dashboard ("Auto Mode").</li>
+ *   <li>teleopInit() cancels the auto so the drivers get control.</li>
+ * </ul>
+ *
+ * <p>The instance initializer block below builds RobotContainer (all subsystems and button
+ * bindings) and starts a USB driver-camera stream on a background thread.
+ */
 public class Robot extends TimedRobot 
 {
 
@@ -56,9 +69,15 @@ public class Robot extends TimedRobot
     
   {
 
+    // Instance initializer: runs when Robot is constructed, before any mode starts.
+    // Creating RobotContainer creates every subsystem and binds every button.
     m_robotContainer = new RobotContainer();
     disabledTimer = new Timer();
 
+// Driver camera: streams a USB camera at 320x240, 15 fps to the dashboard.
+// This is NOT the PhotonVision camera used for auto-align (see VisionSubsystem).
+// The rectangle drawn below is only a visual overlay; (100,100)-(400,400) extends past the
+// 320x240 frame, so only part of it shows.
 m_visionThread =
         new Thread(
             () -> {
@@ -102,6 +121,8 @@ m_visionThread =
 
   }
 
+  // Runs every 20 ms in every mode. Without this call, no command and no subsystem
+  // periodic() would ever run.
   @Override
   public void robotPeriodic() 
   {
@@ -132,6 +153,7 @@ m_visionThread =
 
   }
 
+  // Start the autonomous routine chosen in the "Auto Mode" dashboard chooser (PathPlanner).
   @Override
   public void autonomousInit() {
     m_autonomousCommand = m_robotContainer.getAutonomousCommand();
@@ -147,6 +169,7 @@ m_visionThread =
   @Override
   public void autonomousExit() {}
 
+  // Stop autonomous so the drivers take over cleanly at the start of teleop.
   @Override
   public void teleopInit() 
   {
@@ -164,6 +187,7 @@ m_visionThread =
   @Override
   public void teleopExit() {}
 
+  // Test mode: cancel everything so mechanisms can be checked one at a time.
   @Override
   public void testInit() {
     CommandScheduler.getInstance().cancelAll();

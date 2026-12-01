@@ -56,13 +56,43 @@ import frc.robot.commands.CANdle_YellowFast_Command;
 import frc.robot.commands.CANdle_Orange_Command;
 
 
+/**
+ * RobotContainer wires the robot together: it creates every subsystem, binds controller
+ * buttons to commands, registers PathPlanner named commands and builds the auto chooser.
+ *
+ * <h2>Driver controller (Xbox, port 0)</h2>
+ * <ul>
+ *   <li>Left stick: drive (field-centric). Right stick X: rotate. Inputs are squared for
+ *       finer control near the center.</li>
+ *   <li>Left trigger: slow mode (up to 75% slower, in proportion to how far it is pressed).</li>
+ *   <li>Left bumper: reset the field-centric heading (point the robot away from the driver first).</li>
+ *   <li>A (hold): lock the wheels in an X (brake).</li>
+ *   <li>X / B (hold): PhotonVision auto-align to the left / right reef branch (LEDs red / orange).</li>
+ *   <li>D-pad: creep robot-centric at 0.5 m/s for fine lineup.</li>
+ *   <li>Right trigger: run the gripper inward (LEDs green).</li>
+ *   <li>Back / Start, alone or with X / Y: SysId characterization routines. Practice field
+ *       only; see docs/CODE_REVIEW.md.</li>
+ * </ul>
+ *
+ * <h2>Operator controller (Xbox, port 1)</h2>
+ * <ul>
+ *   <li>Start: Home. Right bumper: coral intake position.</li>
+ *   <li>A / X / Y / B: move the arm to coral L1 / L2 / L3 / L4.</li>
+ *   <li>D-pad down / left / up / right: run the score sequence for L1 / L2 / L3 / L4.</li>
+ *   <li>Left trigger: gripper in (LEDs white). Right trigger: gripper out (LEDs green).</li>
+ *   <li>Right stick click, then right stick Y: climber (LEDs blue while the stick is clicked).</li>
+ * </ul>
+ */
 public class RobotContainer 
 {
 
+    // Drivetrain speed limits. MaxSpeed comes from the Tuner X swerve configuration.
     private double MaxSpeed = TunerConstants.kSpeedAt12Volts.in(MetersPerSecond); // kSpeedAt12Volts desired top speed
     private double MaxAngularRate = RotationsPerSecond.of(0.75).in(RadiansPerSecond); // 3/4 of a rotation per second max angular velocity
 
     /* Setting up bindings for necessary control of the swerve drive platform */
+    // Swerve "requests" describe how the drivetrain should move. They are created once here
+    // and reused every loop with new values.
     private final SwerveRequest.FieldCentric drive = new SwerveRequest.FieldCentric()
             .withDeadband(MaxSpeed * 0.05).withRotationalDeadband(MaxAngularRate * 0.05) // Add a 5% deadband
             .withDriveRequestType(DriveRequestType.OpenLoopVoltage); // Use open-loop control for drive motors
@@ -78,6 +108,10 @@ public class RobotContainer
 
    
     
+    // NOTE: most setpoints in this block are older values kept from earlier versions of the code
+    // and are no longer used. The arm positions the robot actually uses live in
+    // Constants.MechanismStates (for example, ElevatorL4 here is -79 but Constants uses -55).
+    // The gripper powers, auto timings and strafe offsets below ARE used.
     double elevatorTolerance = 0.1;  
     double ElevatorHome = -2.0;
     double ElevatorIntake = -8.5;
@@ -117,6 +151,7 @@ public class RobotContainer
     double strafeLeftOffset = -0.0; 
     double strafeRightOffset = 0.0; 
 
+    // Subsystems: one object per mechanism. Each owns its motors and runs periodic() every loop.
     private final   CANdleSubsystem       m_Candle               = new CANdleSubsystem();
     private final   ClimbSubsystem        ClimbSubsystem         = new ClimbSubsystem();
     private final   ShoulderSubsystem     ShoulderSubsystem      = new ShoulderSubsystem();   
@@ -126,9 +161,12 @@ public class RobotContainer
     public final    CommandSwerveDrivetrain  drivetrain          = TunerConstants.createDrivetrain();
     private final   VisionSubsystem         VisionSubsystem      = new VisionSubsystem("FrontCenter");
 
+    // RobotHandler moves the elevator, shoulder and wrist together to a named RobotState preset.
     public final RobotHandler robotHandler = new RobotHandler(ElevatorSubsystem, ShoulderSubsystem, WristSubsystem,
                         UpperController);
  
+    // Placeholder: the climber has no default command (null). Manual climb control is started
+    // from the operator's right stick click instead (see configureBindings).
     private static final Command ClimbStickCommand = null;    
    
     private final SendableChooser<Command> autoChooser;
@@ -149,6 +187,8 @@ public class RobotContainer
 
             
 
+        // PathPlanner named commands. These names must match the event names used in the
+        // .auto files exactly, or the auto will skip them.
         NamedCommands.registerCommand("AutoScoreCoralLowCommand", new   AutoScoreCoralLowCommand ( GripperSubsystem,
                                                                                                    GripperPowerOut,
                                                                                                    GripperAutoSecondsToRun));
@@ -180,6 +220,7 @@ public class RobotContainer
                                                                                             strafeLeftOffset));                                                         
     
     
+     // Builds a dashboard dropdown listing every .auto file in deploy/pathplanner/autos.
      autoChooser = AutoBuilder.buildAutoChooser();
         SmartDashboard.putData("Auto Mode", autoChooser);
                                                                                      
@@ -189,6 +230,9 @@ public class RobotContainer
     private void configureBindings() 
     {
 
+      // Default drive command (runs whenever no other command uses the drivetrain).
+      // x * |x| squares the stick while keeping its sign: small stick moves give fine control.
+      // (1 - 0.75 * left trigger) scales speed down to 25% when the trigger is fully pressed.
       drivetrain.setDefaultCommand        
       (
               drivetrain.applyRequest(() ->
@@ -204,11 +248,15 @@ public class RobotContainer
        //joystick.x().whileTrue(RotateXButtonCommand.rotate60Degrees(drivetrain));
        //joystick.b().whileTrue(RotateBButtonCommand.rotate60Degrees(drivetrain));
 
+       // WARNING: button 7 (Back) and button 8 (Start) start a SysId routine that drives the robot
+       // on its own until another drivetrain command interrupts it. Practice field only.
+       // See docs/CODE_REVIEW.md, item 1.
        joystick.button(7).onTrue(runTranslationSysId(SysIdRoutine.Direction.kForward));
        joystick.button(8).onTrue(runTranslationSysId(SysIdRoutine.Direction.kReverse));
 
 
 
+        // D-pad: slow robot-centric creep (0.5 m/s) for fine lineup at the reef or station.
         joystick.pov(0).whileTrue(drivetrain.applyRequest(() ->
             forwardStraight.withVelocityX(0.5).withVelocityY(0))
         );
@@ -222,6 +270,7 @@ public class RobotContainer
         forwardStraight.withVelocityX(0).withVelocityY(0.5))
     );
 
+        // SysId characterization (hold both buttons). Records data used to tune drive feedforward.
         joystick.back().and(joystick.y()).whileTrue(drivetrain.sysIdDynamic(Direction.kForward));
         joystick.back().and(joystick.x()).whileTrue(drivetrain.sysIdDynamic(Direction.kReverse));
         joystick.start().and(joystick.y()).whileTrue(drivetrain.sysIdQuasistatic(Direction.kForward));
@@ -238,6 +287,8 @@ public class RobotContainer
     //                      PhotonVision Aim at Reef Target
     //*****************************************************************/
 
+   // Hold X / B: strafe to line up with the left / right reef branch using the AprilTag.
+   // A second binding on the same button changes the LED color so the drive team can see it.
    joystick.x()
         .whileTrue( new AimAtTagCommandLeft(drivetrain, VisionSubsystem, 0.165));
 
@@ -254,6 +305,8 @@ public class RobotContainer
  //******************************************************************/
  //                                State Control
  //******************************************************************/
+        // Each button moves the elevator, shoulder and wrist together to a preset
+        // (see Constants.RobotState for the exact positions).
         UpperController.start().onTrue(
             robotHandler.request(RobotState.Home));
 
@@ -274,6 +327,8 @@ public class RobotContainer
 
     
 
+        // D-pad: run the scoring sequence for that level (commands/Score.java).
+        // Up = L3, Right = L4, Down = L1, Left = L2.
         UpperController.pov(0).onTrue( new Score(RobotState.Coral_L3, GripperSubsystem,ElevatorSubsystem,ShoulderSubsystem,WristSubsystem));
         UpperController.pov(90).onTrue( new Score(RobotState.Coral_L4, GripperSubsystem,ElevatorSubsystem,ShoulderSubsystem,WristSubsystem));
         UpperController.pov(180).onTrue( new Score(RobotState.Coral_L1, GripperSubsystem,ElevatorSubsystem,ShoulderSubsystem,WristSubsystem));
@@ -310,6 +365,7 @@ new Trigger(() -> UpperController.getLeftTriggerAxis() >0.5)
  new Trigger(() -> UpperController.getRightTriggerAxis() >0.5)
             .whileTrue(new CANdle_Green_Command(m_Candle));
 
+// Driver right trigger: lets the driver run the intake too, without the operator.
 new Trigger(() -> joystick.getRightTriggerAxis() >0.5)
        .whileTrue(new GripperCommand( GripperSubsystem,GripperPowerIn));
 
@@ -319,6 +375,8 @@ new Trigger(() -> joystick.getRightTriggerAxis() >0.5)
     //******************************************************************/
     //                        Climber Joystick
     //*****************************************************************/
+    // Click the right stick to start manual climb control, then push right stick Y to climb.
+    // ClimbStickCommand never ends, so it keeps control of the climber for the rest of the match.
     UpperController.rightStick()
     .onTrue(new ClimbStickCommand(ClimbSubsystem,
                                      () -> MathUtil.applyDeadband(-UpperController.getRightY(), 0.01) ));   
@@ -341,6 +399,7 @@ new Trigger(() -> joystick.getRightTriggerAxis() >0.5)
     }
 
 
+   // Getters so other classes can reach the subsystems if needed.
    public ElevatorSubsystem getElevatorSubsystem()
    {
     return ElevatorSubsystem;
@@ -365,6 +424,7 @@ new Trigger(() -> joystick.getRightTriggerAxis() >0.5)
      }
 
 
+// SysId helpers used by the Back / Start bindings above.
 public Command runTranslationSysId(SysIdRoutine.Direction direction) {
     return drivetrain.sysIdQuasistatic(direction); // or drivetrain.sysIdDynamic(direction);
 }
