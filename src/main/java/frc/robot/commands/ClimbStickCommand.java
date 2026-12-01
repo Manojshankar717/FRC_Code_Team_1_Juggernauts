@@ -8,6 +8,12 @@ import edu.wpi.first.wpilibj2.command.Command;
 import java.util.function.Supplier;
 import frc.robot.subsystems.ClimbSubsystem;
 
+/**
+ * Manual climber control. Every loop it reads the operator's right stick Y and sends it to the
+ * climber as a speed from -1 to 1, ignoring small stick movements (deadband).
+ * It never finishes on its own: once started (right stick click), it controls the climber
+ * for the rest of the match.
+ */
 public class ClimbStickCommand extends Command
 {
   private double speedlimit= 1.0;

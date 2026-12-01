@@ -10,6 +10,10 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import frc.robot.subsystems.GripperSubsystem;
 
 
+/**
+ * Autonomous score (PathPlanner named command "AutoScoreCoralLowCommand", used in Blue2.auto):
+ * runs the gripper outward for a set time (2 s from RobotContainer), then stops.
+ */
 public class AutoScoreCoralLowCommand  extends Command 
 {
   

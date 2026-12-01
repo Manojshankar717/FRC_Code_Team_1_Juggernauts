@@ -9,6 +9,10 @@ import edu.wpi.first.wpilibj.Timer;
 import frc.robot.subsystems.GripperSubsystem;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
+/**
+ * Autonomous intake (PathPlanner named command "AutoLoadCoral"): runs the gripper inward for a
+ * set time (2 s from RobotContainer), stopping early on high current.
+ */
 public class AutoLoadCoralCommand  extends Command 
 {
  

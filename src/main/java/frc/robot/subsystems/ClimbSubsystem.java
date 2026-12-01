@@ -11,6 +11,13 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
+/**
+ * Climber: one TalonFX (CAN 35, "ChassisCAN" bus) driven open-loop (DutyCycleOut) from the
+ * operator's right stick through ClimbStickCommand. Brake mode holds the robot up after the climb.
+ *
+ * <p>There is no current limit or travel limit in this code, so the operator must stop at the
+ * end of travel (docs/CODE_REVIEW.md, item 5).
+ */
 public class ClimbSubsystem extends SubsystemBase 
 {
   
@@ -24,6 +31,7 @@ public class ClimbSubsystem extends SubsystemBase
               
    }
   
+  /** Open-loop output from -1.0 to 1.0. */
   public void setClimbSpeed(double speed)
   {
     _ClimberTalonFX.setControl(m_leftRequest.withOutput(speed));

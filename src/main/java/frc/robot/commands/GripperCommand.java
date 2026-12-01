@@ -7,6 +7,13 @@ package frc.robot.commands;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.subsystems.GripperSubsystem;
 
+/**
+ * Runs the gripper at a fixed power while a trigger is held and stops when it is released.
+ *
+ * <p>It is meant to stop on its own when current rises above 80 A (a game piece is held).
+ * But the gripper's stator current limit is also 80 A, so the current can't really go above
+ * it and this auto-stop may never trigger (docs/CODE_REVIEW.md, item 7).
+ */
 public class GripperCommand  extends Command 
 {
   private static final double GripperStopCurrent = 80.0; 
