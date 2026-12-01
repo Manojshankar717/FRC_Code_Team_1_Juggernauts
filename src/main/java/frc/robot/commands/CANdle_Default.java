@@ -7,6 +7,7 @@ package frc.robot.commands;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.subsystems.CANdleSubsystem;
 
+/** Sets the LEDs to the default color (yellow). */
 public class CANdle_Default extends Command {
   /** Creates a new CANdleCommand. */
   CANdleSubsystem m_candle;

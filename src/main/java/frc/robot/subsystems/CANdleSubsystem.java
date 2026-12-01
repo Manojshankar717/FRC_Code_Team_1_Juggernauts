@@ -17,6 +17,14 @@ import com.ctre.phoenix.led.LarsonAnimation.BounceMode;
 import com.ctre.phoenix.led.RainbowAnimation;
 import com.ctre.phoenix.led.StrobeAnimation;
 
+/**
+ * LED strip (150 LEDs) driven by a CTRE CANdle (CAN 36, "ChassisCAN" bus).
+ * The color methods only choose an animation; periodic() sends it to the CANdle every loop.
+ *
+ * <p>The colors tell the drive team what the robot is doing:
+ * yellow = default, red / orange = aligning to the left / right branch,
+ * white = operator intake, green = gripper running from a trigger, blue = climbing.
+ */
 public class CANdleSubsystem extends SubsystemBase 
 {
 
@@ -103,6 +111,7 @@ public class CANdleSubsystem extends SubsystemBase
     m_toAnimate = new StrobeAnimation(80, 80, 80, 100, 1.0, LedCount, 0);
   }
 
+    // Send the selected animation to the CANdle every loop.
     @Override
   public void periodic() 
   {  

@@ -7,6 +7,7 @@ package frc.robot.commands;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.subsystems.CANdleSubsystem;
 
+/** Default LED command: solid yellow whenever no other LED command is running. */
 public class CANdle_Yellow_Command extends Command {
   /** Creates a new CANdle_Command. */
   CANdleSubsystem m_candle;

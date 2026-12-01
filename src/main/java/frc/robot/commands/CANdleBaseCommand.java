@@ -7,6 +7,11 @@ package frc.robot.commands;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.subsystems.CANdleSubsystem;
 
+/**
+ * Template for the LED commands: execute() sets a color every loop while the command runs.
+ * Each CANdle_*_Command follows this pattern with a different color, runs while its button is
+ * held, and switches back to the default color when it ends. This one also runs while disabled.
+ */
 public class CANdleBaseCommand extends Command 
 
 {

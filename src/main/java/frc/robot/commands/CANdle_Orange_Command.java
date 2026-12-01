@@ -7,6 +7,7 @@ package frc.robot.commands;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.subsystems.CANdleSubsystem;
 
+/** Sets the LEDs to orange (aligning right) while running; back to the default color when it ends. */
 public class CANdle_Orange_Command extends Command {
   /** Creates a new CANdle_Command. */
   CANdleSubsystem m_candle;

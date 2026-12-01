@@ -7,6 +7,7 @@ package frc.robot.commands;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.subsystems.CANdleSubsystem;
 
+/** Sets the LEDs to white (operator intake) while running; back to the default color when it ends. */
 public class CANdle_Solid_White_Animation extends Command {
 
   CANdleSubsystem m_candle;
