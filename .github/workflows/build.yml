@@ -1,0 +1,21 @@
+# Compiles the robot code on every push and pull request, so a broken build is caught
+# on GitHub instead of in the pits right before a match.
+name: Build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    # WPILib's official image: has the roboRIO toolchain and the JDK used by GradleRIO.
+    container: wpilib/roborio-cross-ubuntu:2025-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Mark the repository as safe for git
+        run: git config --global --add safe.directory $GITHUB_WORKSPACE
+      - name: Make the Gradle wrapper executable
+        run: chmod +x gradlew
+      - name: Compile and run checks
+        run: ./gradlew build
