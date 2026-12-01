@@ -5,10 +5,31 @@ import frc.robot.Constants.MechanismStates.ElevatorState;
 import frc.robot.Constants.MechanismStates.ShoulderState;
 import frc.robot.Constants.MechanismStates.WristState;
 
+/**
+ * Robot-wide constants and the arm state machine.
+ *
+ * <p><b>How the arm presets work:</b> each {@link RobotState} (for example Coral_L3) is one
+ * elevator position + one shoulder position + one wrist position. An operator button asks
+ * {@link frc.robot.subsystems.RobotHandler} for a RobotState, which sends each part to its
+ * subsystem.
+ *
+ * <p><b>Units and sign conventions:</b>
+ * <ul>
+ *   <li>Elevator: motor rotations from the position at power-on. More negative = higher
+ *       (the motor is mounted so that "up" is negative). L4 is -55.</li>
+ *   <li>Shoulder: rotations of the shoulder joint, read through its CANcoder.</li>
+ *   <li>Wrist: rotations of the wrist joint, read through its CANcoder (0.5 = half a turn).</li>
+ * </ul>
+ *
+ * <p><b>Tuning a preset:</b> change only the number here, redeploy, and watch the
+ * "Mechanisms" Shuffleboard tab, which shows desired vs actual position for each joint.
+ */
 public class Constants 
 
 {
 
+    // Gains for the PhotonVision strafe controller (VisionSubsystem). Only kP and kS are used
+    // (non-zero); kS is the small push needed to overcome friction.
     public final class VisionConstants {
         public static final double kP = 0.05; // Adjust for better tuning
         public static final double kI = 0.00;
@@ -21,6 +42,8 @@ public class Constants
     }
 
 
+// Named arm presets: each entry is (elevator, shoulder, wrist).
+// The Algae and Climb presets are placeholders and are not bound to any button yet.
 public enum RobotState {
     Home(ElevatorState.Home, ShoulderState.Home, WristState.Home),
     Coral_Intake(ElevatorState.CI, ShoulderState.CI, WristState.CI),
@@ -35,6 +58,7 @@ public enum RobotState {
     Algae_Net(ElevatorState.AN, ShoulderState.AN, WristState.AN),
     Climb(ElevatorState.Climb, ShoulderState.Climb, WristState.Climb);
 
+    // Each preset stores the three joint targets it is made of.
     private final ElevatorState elevatorState;
     private final ShoulderState shoulderState;
     private final WristState wristState;
@@ -58,6 +82,9 @@ public enum RobotState {
     }
   }
 
+  // Per-joint positions. Short names: CI = coral intake, CL1-CL4 = coral levels,
+  // AI / AL2 / AL3 / AP / AN = algae intake / levels / processor / net.
+  // SCOREL2-4 are used only during the scoring sequence (commands/Score.java).
   public static class MechanismStates {
     public enum ShoulderState {
       Home(0.1185),
@@ -113,6 +140,8 @@ public enum RobotState {
       }
     }
 
+    // Elevator positions in motor rotations; more negative = higher. The SCORE positions lower
+    // the elevator slightly after the coral is released (commands/Score.java).
     public enum ElevatorState {
       Home(-2.0),
       CI(-8.5),
