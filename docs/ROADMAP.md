@@ -49,7 +49,7 @@ Built from the [code review](CODE_REVIEW.md), the [mechanism guides](mechanisms/
 | 5.1 | AdvantageKit logging (the vendordep is already installed) | 6328, 254, 2910 |
 | 5.2 | IO layers for one subsystem (start with the elevator), with an `ElevatorSim` | 6328, 254 |
 | 5.3 | A small shared library: one "position-controlled motor" base class used by elevator, shoulder and wrist | 1678, 254 |
-| 5.4 | A unit test for one pure function (for example the yaw wrap or the clearance checks), run by the existing GitHub Actions build | 2910, 6328 |
+| 5.4 | More unit tests for pure logic (yaw wrap, clearance checks). The first one, `ConstantsTest`, already checks every arm preset on each push | 2910, 6328 |
 | 5.5 | A graph-based superstructure planner | 6328, 254 |
 
 ## How we'll track it

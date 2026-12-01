@@ -22,7 +22,7 @@ All facts below come from reading the teams' public repositories (December 2026)
 | Java source size | 144 KB* | 648 KB | 1,300 KB | 527 KB | 438 KB |
 | Hardware IO interfaces (`*IO.java`) | 0 | 11 | 12 | 5 | 9 |
 | Simulation classes (`*Sim.java`) | 0 | 8 | 5 | 10 | 0 |
-| Unit test files | 0 | 1 | 0 | 0 | 1 |
+| Unit test files | 1 (preset sanity checks) | 1 | 0 | 0 | 1 |
 | GitHub Actions workflows | 1 | 1 | 0 | 2 | 1 |
 | Shared library / base classes | — | utilities | `ServoMotorSubsystem` bases | `frc/lib` (bases, drive, IO, sim) | config classes |
 
