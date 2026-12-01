@@ -18,4 +18,6 @@ jobs:
       - name: Make the Gradle wrapper executable
         run: chmod +x gradlew
       - name: Compile and run checks
-        run: ./gradlew build
+        # .wpilib/wpilib_preferences.json (the team number) is not in the repo, so pass one here.
+        # Any number works for compiling; it only matters when deploying to a real robot.
+        run: ./gradlew build -PteamNumber=1
