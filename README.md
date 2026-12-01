@@ -1,5 +1,7 @@
 # FRC Team 1 — The Juggernauts · 2025 Robot Code (REEFSCAPE)
 
+[![Build](https://github.com/kaifcr7/FRC_Code_Team_1_Juggernauts/actions/workflows/build.yml/badge.svg)](https://github.com/kaifcr7/FRC_Code_Team_1_Juggernauts/actions/workflows/build.yml)
+
 Competition robot code for the 2025 FIRST Robotics Competition season (**REEFSCAPE**), written in Java with WPILib's command-based framework.
 
 This code is shared publicly after the build season so that other teams, especially teams without a software mentor, can learn from a complete, competition-tested robot program rather than isolated examples. It is also the base our team built the 2026 robot code on.
@@ -9,6 +11,21 @@ This code is shared publicly after the build season so that other teams, especia
 I volunteer as a mentor with a high school FRC team. Each season I write the robot software, teach students how it works, and help them build the robot. Around 20–35 students work with this code each season, many of them writing software for a physical system for the first time.
 
 The code is not perfect. We find and fix mistakes during the season, and [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md) lists the known issues and improvements, ranked by priority. Those notes double as learning tasks for students.
+
+## Documentation
+
+| Guide | For |
+|---|---|
+| [Getting started](docs/GETTING_STARTED.md) | New students: set up, read the code, first change, deploy |
+| [Architecture](docs/ARCHITECTURE.md) | How buttons, commands and subsystems connect (with diagrams) |
+| [Hardware map](docs/HARDWARE_MAP.md) | Every CAN ID, bus, gear ratio and camera |
+| [Tuning guide](docs/TUNING_GUIDE.md) | Safe tuning order for PID, presets, Motion Magic and vision |
+| [Autonomous](docs/AUTONOMOUS.md) | The PathPlanner routines and how to make a new one |
+| [Pit and safety checklist](docs/PIT_SAFETY_CHECKLIST.md) | Before enabling, after deploying, before every match |
+| [Code review notes](docs/CODE_REVIEW.md) | Known issues and fixes, ranked by safety and priority |
+| [Student exercises](docs/STUDENT_EXERCISES.md) | Hands-on tasks from first week to advanced |
+| [Glossary](docs/GLOSSARY.md) | Every FRC and controls term in plain words |
+| [Contributing](CONTRIBUTING.md) | Branches, pull requests and commit messages |
 
 ## What the robot does
 
@@ -75,7 +92,7 @@ docs/CODE_REVIEW.md                # Known issues and improvement notes
 | CTRE Phoenix 6 | 25.2.1 |
 | CTRE Phoenix 5 (CANdle LEDs) | 5.35.1 |
 | REVLib | 2025.0.2 |
-| PathPlannerLib | 2025.2.2 |
+| PathPlannerLib | 2025.2.7 (competition used 2025.2.2, which is no longer hosted) |
 | PhotonLib | see `vendordeps/photonlib.json` |
 | AdvantageKit | see `vendordeps/AdvantageKit.json` |
 
@@ -84,7 +101,7 @@ docs/CODE_REVIEW.md                # Known issues and improvement notes
 1. Install the **2025 WPILib** release (includes VS Code, the JDK and the FRC tools).
 2. Clone this repository and open the folder in WPILib VS Code.
 3. Set your team number: **WPILib: Set Team Number** from the command palette (this creates `.wpilib/wpilib_preferences.json`).
-4. Build: `./gradlew build`
+4. Build: `./gradlew build`. Every push is also compiled automatically by GitHub Actions (see the badge at the top).
 5. Connect to the robot and deploy: `./gradlew deploy`
 
 CAN IDs, gear ratios, encoder offsets and PID gains are in the subsystem files, `Constants.java` and `generated/TunerConstants.java`. **Change these to match your robot before enabling it.** The elevator zeroes itself at power-on, so power the robot on with the elevator fully down.
