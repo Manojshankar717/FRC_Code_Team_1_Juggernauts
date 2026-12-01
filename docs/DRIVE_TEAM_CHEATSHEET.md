@@ -56,7 +56,7 @@ One page. Print it, laminate it, tape it to the Driver Station cart.
 ## If something goes wrong
 
 - **Disable first** (space bar on the Driver Station). Enter = emergency stop.
-- Robot driving by itself? Someone probably pressed Back or Start: press **A** (lock wheels) or any drive button to interrupt, or disable.
+- Robot driving by itself? Someone probably pressed Back or Start. The sticks **won't** take over: hold **A** (lock wheels), press a **D-pad** direction, or disable.
 - Arm not moving? Check that the "Ready" values change on the dashboard; if not, report it after the match with the **"Bug found at competition"** issue template.
 
 Full controls and reasons: comment at the top of `RobotContainer.java`. Full checklist: [PIT_SAFETY_CHECKLIST.md](PIT_SAFETY_CHECKLIST.md).
