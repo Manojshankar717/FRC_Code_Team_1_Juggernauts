@@ -22,6 +22,7 @@ The code is not perfect. We find and fix mistakes during the season, and [docs/C
 | [Tuning guide](docs/TUNING_GUIDE.md) | Safe tuning order for PID, presets, Motion Magic and vision |
 | [Autonomous](docs/AUTONOMOUS.md) | The PathPlanner routines and how to make a new one |
 | [Pit and safety checklist](docs/PIT_SAFETY_CHECKLIST.md) | Before enabling, after deploying, before every match |
+| [Drive team cheat sheet](docs/DRIVE_TEAM_CHEATSHEET.md) | One printable page: both controllers, LED colors, what to do if something goes wrong |
 | [Mechanism deep dives](docs/mechanisms/README.md) | One guide per mechanism: our code, the physics, and how elite teams do it |
 | [Benchmark vs elite teams](docs/BENCHMARK.md) | Our code side by side with 6328, 254, 1678 and 2910 |
 | [Roadmap](docs/ROADMAP.md) | What to adopt next, in five phases |
