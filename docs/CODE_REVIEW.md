@@ -65,6 +65,14 @@ Each item says **what**, **why it matters**, and **how to fix it**. Items marked
 `Score.java` releases coral with gripper power +0.3, the same sign as intake (+0.5 in `RobotContainer`).
 - **Verify:** if the coral passes straight through the gripper this is correct. If not, it should be negative. Write down which one it is in a comment.
 
+### 12b. The `Blue3` auto silently skips its scoring step
+`autos/Blue3.auto` calls the named command `AutoScoreLevel3`, but its registration is commented out in `RobotContainer`. PathPlanner treats an unknown name as "do nothing", so the robot drives forward and back without scoring.
+- **Fix:** register the command again, or remove it from the auto. See [AUTONOMOUS.md](AUTONOMOUS.md).
+
+### 12c. `Tests.path` is ignored
+`src/main/deploy/pathplanner/Tests.path` is outside the `paths/` folder and uses an old PathPlanner file format, so it never loads.
+- **Fix:** delete it, or re-create the path in the PathPlanner app.
+
 ## Priority 3: Clean-up (makes the code easier to learn from)
 
 13. **Unused setpoints in `RobotContainer`** (ElevatorL1–L4, ShoulderL1–L4, Wrist*) conflict with `Constants` (ElevatorL4 is -79 there, -55 in Constants). Delete them so there is one source of truth.
