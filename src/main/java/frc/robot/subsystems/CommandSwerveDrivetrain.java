@@ -44,6 +44,8 @@ import frc.robot.generated.TunerConstants.TunerSwerveDrivetrain;
  */
 public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Subsystem 
 {
+    // Extra handle to the Pigeon 2 gyro (CAN ID 6, the same one the swerve library uses for
+    // odometry), so we can read yaw, pitch and roll directly for the dashboard and turn commands.
     private Pigeon2 m_Pigeon2 = new Pigeon2(6, "ChassisCAN"); 
     private static final double kSimLoopPeriod = 0.005; // 5 ms
     private Notifier m_simNotifier = null;
@@ -52,6 +54,8 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     private boolean hasTargetYaw = false;
     
 
+    // Yaw helpers for the turn-to-angle commands (RotateXButtonCommand / RotateBButtonCommand).
+    // wrapYaw keeps any angle in [-180, 180) so the robot always turns the short way.
     public double wrapYaw(double yaw) {
         return ((yaw + 180) % 360 + 360) % 360 - 180; // Keeps yaw in [-180, 180] range
     }
@@ -68,6 +72,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
 
 
 
+    // Gyro yaw in degrees. Not wrapped: it keeps counting past 360.
     public double getYaw()
     {
        return m_Pigeon2.getYaw().getValueAsDouble();
@@ -301,6 +306,8 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         return m_sysIdRoutineToApply.dynamic(direction);
     }
  
+    // Every loop: publish gyro data to the dashboard. While disabled, also set which direction
+    // counts as "forward" for field-centric driving, based on the alliance color.
     @Override
     public void periodic()        
     {    
@@ -344,18 +351,27 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         m_simNotifier.startPeriodic(kSimLoopPeriod);
     }
 
+    /**
+     * Robot-centric drive used by the vision and turn commands.
+     *
+     * @param xSpeed forward speed (m/s)
+     * @param ySpeed left speed (m/s)
+     * @param rotSpeed counterclockwise rotation (rad/s)
+     */
     public void drive(double xSpeed, double ySpeed, double rotSpeed) {
         SwerveRequest.ApplyRobotSpeeds driveRequest = new SwerveRequest.ApplyRobotSpeeds();
         ChassisSpeeds speeds = new ChassisSpeeds(xSpeed, ySpeed, rotSpeed); // Create ChassisSpeeds object
         setControl(driveRequest.withSpeeds(speeds)); // Pass ChassisSpeeds object
     }
 
+    /** Stops all wheel motion (robot-centric zero speed). */
     public void stop() {
         SwerveRequest.ApplyRobotSpeeds stopRequest = new SwerveRequest.ApplyRobotSpeeds();
         ChassisSpeeds stopSpeeds = new ChassisSpeeds(0, 0, 0); // All speeds set to zero
         setControl(stopRequest.withSpeeds(stopSpeeds)); // Apply zero speeds
     }
 
+    /** Clears the turn-to-angle target. */
     public void clearTargetYaw() 
     {
         hasTargetYaw = false; // Prevents further yaw correction attempts

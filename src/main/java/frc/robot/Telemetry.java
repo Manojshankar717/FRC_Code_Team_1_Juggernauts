@@ -20,6 +20,11 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj.util.Color;
 import edu.wpi.first.wpilibj.util.Color8Bit;
 
+/**
+ * Publishes the swerve drivetrain state (pose, speeds, module states) to NetworkTables and
+ * the CTRE SignalLogger every loop, for AdvantageScope and the dashboard.
+ * Based on the CTRE swerve project template.
+ */
 public class Telemetry {
     private final double MaxSpeed;
 
