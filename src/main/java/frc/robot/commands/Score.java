@@ -22,6 +22,16 @@ import frc.robot.Constants.MechanismStates.WristState;
 
 import frc.robot.commands.GripperCommand;
 
+/**
+ * Scoring sequence for one coral level, bound to the operator D-pad. It assumes the arm is
+ * already at that level's preset.
+ * <ul>
+ *   <li>L1: run the gripper briefly to release.</li>
+ *   <li>L2 / L3: tilt the shoulder to the score angle, release, then lower the elevator slightly.</li>
+ *   <li>L4: tilt the shoulder, then lower the elevator to set the coral on the branch.</li>
+ * </ul>
+ * Each step is timed with WaitCommands, not checked with sensors.
+ */
 public class Score extends SequentialCommandGroup {
 
 private final GripperSubsystem gripperSubsystem;

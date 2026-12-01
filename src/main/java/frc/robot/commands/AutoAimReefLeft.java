@@ -10,6 +10,11 @@ import edu.wpi.first.wpilibj.Timer;
 import frc.robot.subsystems.VisionSubsystem;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 
+/**
+ * Autonomous version of the left-branch align (PathPlanner named command "AutoAimReefLeft").
+ * Because of the minimum strafe speed it may never finish on its own, so give it a timeout
+ * if it is used in an auto. It is not used in the current .auto files.
+ */
 public class AutoAimReefLeft extends Command 
 {
 

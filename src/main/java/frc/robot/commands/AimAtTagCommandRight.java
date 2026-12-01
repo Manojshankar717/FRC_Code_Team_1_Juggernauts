@@ -9,6 +9,10 @@ import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.VisionSubsystem;
 
+/**
+ * Hold-to-align (driver B button): same as AimAtTagCommandLeft, with the opposite offset
+ * (-0.165) to line up with the right reef branch.
+ */
 public class AimAtTagCommandRight extends Command {
     private final CommandSwerveDrivetrain swerve;
     private final VisionSubsystem vision;

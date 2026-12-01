@@ -9,6 +9,14 @@ import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.VisionSubsystem;
 
+/**
+ * Hold-to-align (driver X button): strafes sideways until the reef AprilTag is at the target
+ * angle, and stops if the tag is lost. Left and Right differ only in the offset passed from
+ * RobotContainer (+0.165 vs -0.165).
+ *
+ * <p>isFinished() rarely returns true, because VisionSubsystem enforces a minimum speed of 0.1.
+ * In practice the command runs until the button is released.
+ */
 public class AimAtTagCommandLeft extends Command {
     private final CommandSwerveDrivetrain swerve;
     private final VisionSubsystem vision;

@@ -7,6 +7,11 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
+/**
+ * Turn-to-angle helper: rotates the robot to +60 degrees using the gyro and simple
+ * proportional control (0.07 per degree of error), stopping within 2 degrees.
+ * Not bound to a button right now (see the commented-out lines in RobotContainer).
+ */
 public class RotateXButtonCommand extends Command{
     public static Command rotate60Degrees(CommandSwerveDrivetrain drivetrain) {
         return Commands.sequence(

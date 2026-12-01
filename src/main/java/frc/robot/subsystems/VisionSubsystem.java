@@ -13,6 +13,14 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.VisionConstants;
 
+/**
+ * PhotonVision camera ("FrontCenter") that sees the reef AprilTags and turns the tag's
+ * left/right angle (yaw) into a sideways strafe speed for lining up.
+ *
+ * <p>periodic() refreshes the best visible tag every loop. getStrafeSpeedWithOffset() runs a PID
+ * on the yaw angle and enforces a minimum speed of 0.1, so the robot doesn't stall just short of
+ * the target.
+ */
 public class VisionSubsystem extends SubsystemBase 
 {
     private final PhotonCamera camera;
@@ -42,15 +50,20 @@ public class VisionSubsystem extends SubsystemBase
             bestTarget = result.getBestTarget();
     
             double yawError = bestTarget.getYaw(); // Use angle instead of X position
+        // The "offsetMeters" argument is used here as a target ANGLE in degrees (the same units as
+        // yawError), despite its name. See docs/CODE_REVIEW.md, item 9.
         double pidOutput = strafePID.calculate(yawError, offsetMeters);
         double desiredVelocity = strafePID.getVelocityError();
         double feedforwardOutput = strafeFeedforward.calculate(desiredVelocity);
         double strafeSpeed = pidOutput + feedforwardOutput;
 
+        // Minimum speed: never command less than 0.1, so friction can't stop the robot short.
         if (Math.abs(strafeSpeed) < 0.1) {
             strafeSpeed = Math.signum(strafeSpeed) * 0.1;
         }
 
+        // These prints run every loop (50 times a second). Turn them off for competition to avoid
+        // loop overruns (docs/CODE_REVIEW.md, item 10).
         // Debugging prints
         System.out.println("Yaw Error: " + yawError);
         System.out.println("PID Output: " + pidOutput);

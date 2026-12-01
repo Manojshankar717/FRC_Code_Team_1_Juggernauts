@@ -6,6 +6,10 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
+/**
+ * Turn-to-angle helper: same as RotateXButtonCommand, but turns to -60 degrees.
+ * Not bound to a button right now.
+ */
 public class RotateBButtonCommand extends Command{
     public static Command rotate60Degrees(CommandSwerveDrivetrain drivetrain) {
         return Commands.sequence(
