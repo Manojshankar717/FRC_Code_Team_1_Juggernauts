@@ -43,6 +43,10 @@ public class VisionSubsystem extends SubsystemBase
         return bestTarget != null;
     }
 
+    public boolean isAligned() {
+        return hasValidTarget() && strafePID.atSetpoint();
+    }
+
 
     public double getStrafeSpeedWithOffset(double targetYawDegrees) { 
         var result = camera.getLatestResult();

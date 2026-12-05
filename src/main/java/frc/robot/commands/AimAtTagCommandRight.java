@@ -45,8 +45,7 @@ public class AimAtTagCommandRight extends Command {
 
     @Override
     public boolean isFinished() {
-        return vision.hasValidTarget() 
-                    && Math.abs(vision.getStrafeSpeedWithOffset(strafeOffsetMeters)) < 0.02;
+        return vision.isAligned();
     }
 
     @Override

@@ -71,7 +71,7 @@ public void setOffset(double newOffset){
           
             
         
-        return vision.hasValidTarget() && Math.abs(vision.getStrafeSpeedWithOffset(0)) < 0.02;
+        return vision.isAligned();
       }
 
       @Override
