@@ -44,15 +44,15 @@ public class VisionSubsystem extends SubsystemBase
     }
 
 
-    public double getStrafeSpeedWithOffset(double offsetMeters) { 
+    public double getStrafeSpeedWithOffset(double targetYawDegrees) { 
         var result = camera.getLatestResult();
         if (result.hasTargets()) {
             bestTarget = result.getBestTarget();
     
             double yawError = bestTarget.getYaw(); // Use angle instead of X position
-        // The "offsetMeters" argument is used here as a target ANGLE in degrees (the same units as
+        // The "targetYawDegrees" argument is used here as a target ANGLE in degrees (the same units as
         // yawError), despite its name. See docs/CODE_REVIEW.md, item 9.
-        double pidOutput = strafePID.calculate(yawError, offsetMeters);
+        double pidOutput = strafePID.calculate(yawError, targetYawDegrees);
         double desiredVelocity = strafePID.getVelocityError();
         double feedforwardOutput = strafeFeedforward.calculate(desiredVelocity);
         double strafeSpeed = pidOutput + feedforwardOutput;
@@ -65,15 +65,15 @@ public class VisionSubsystem extends SubsystemBase
         // These prints run every loop (50 times a second). Turn them off for competition to avoid
         // loop overruns (docs/CODE_REVIEW.md, item 10).
         // Debugging prints
-        System.out.println("Yaw Error: " + yawError);
-        System.out.println("PID Output: " + pidOutput);
-        System.out.println("Desired Velocity: " + desiredVelocity);
-        System.out.println("Feedforward Output: " + feedforwardOutput);
-        System.out.println("Final Strafe Speed: " + strafeSpeed);
+        SmartDashboard.putNumber("Vision/Yaw Error", yawError);
+        SmartDashboard.putNumber("Vision/PID Output", pidOutput);
+        SmartDashboard.putNumber("Vision/Desired Velocity", desiredVelocity);
+        SmartDashboard.putNumber("Vision/Feedforward Output", feedforwardOutput);
+        SmartDashboard.putNumber("Vision/Final Strafe Speed", strafeSpeed);
 
         return strafeSpeed;
     } else {
-        System.out.println("No target detected!");
+        SmartDashboard.putBoolean("Vision/Has Target", false);
     }
     return 0.0;
 }
